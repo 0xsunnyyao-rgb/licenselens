@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LicenseLens</title><link rel="icon" href="logo.svg">
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#0b1020;color:#e8ecf8}
+.card{background:#151c33;border:1px solid #2a3557;border-radius:14px;padding:22px;margin:18px 0}
+code{background:#0b1020;padding:2px 6px;border-radius:6px;word-break:break-all}
+button{background:#6c5cff;color:#fff;border:0;padding:10px 18px;border-radius:10px;cursor:pointer;font-size:15px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b1020;padding:14px;border-radius:10px}
+a{color:#9db4ff}</style></head><body>
+<img src="logo.svg" width="72" height="72" alt="logo">
+<h1>LicenseLens</h1><p>LicenseLens checks open-source license compliance on-chain: give it a GitHub repo and your intended commercial use, GenLayer validators fetch the authoritative license evidence and agree on COMPLIANT, RESTRICTED or UNKNOWN. No more trusting README badges before adopting a dependency.</p>
+<div class="card"><h3>Live on-chain verdict (Studio Next, chain 61997)</h3>
+<p>Contract: <code>0xF79C5ffaDd6CBcd9D4090dcB65A3454054795c61</code></p>
+<button id="btn">Read latest verdict from chain</button>
+<pre id="out">Not loaded yet.</pre></div>
+<div class="card"><h3>How it works</h3><ol><li>Enter a GitHub repo and intended use (write call via genlayer-js)</li><li>Validators fetch GitHub license API evidence</li><li>Consensus on COMPLIANT / RESTRICTED / UNKNOWN, stored on-chain</li></ol>
+<p>Source: <a href="https://github.com/0xsunnyyao-rgb/licenselens">https://github.com/0xsunnyyao-rgb/licenselens</a></p></div>
+<script type="module">
+import { createClient } from "https://esm.sh/genlayer-js@2.2.1";
+import { studioDevnet } from "https://esm.sh/genlayer-js@2.2.1/chains";
+const client = createClient({ chain: studioDevnet });
+document.getElementById("btn").onclick = async () => {
+  const out = document.getElementById("out"); out.textContent = "Reading chain...";
+  try {
+    const count = await client.readContract({ address: "0xF79C5ffaDd6CBcd9D4090dcB65A3454054795c61", functionName: "get_count", args: [] });
+    const rec = await client.readContract({ address: "0xF79C5ffaDd6CBcd9D4090dcB65A3454054795c61", functionName: "get_audit", args: [0] });
+    out.textContent = "records on chain: " + count + "\nlatest record:\n" + rec;
+  } catch (e) { out.textContent = "RPC error: " + e.message; }
+};
+</script></body></html>
